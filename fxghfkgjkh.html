@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chapter 1 Quiz - Computer Systems</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #020617, #0f172a);
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 18px 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(31, 41, 55, 0.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31, 41, 55, 0.5) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(to left, #38bdf8, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.84rem;
+      color: #9ca3af;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .timer {
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.2);
+      background: rgba(15, 23, 42, 0.96);
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.18), transparent 55%),
+        rgba(15, 23, 42, 0.98);
+      border-radius: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 16px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+      color: #cbd5f5;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.7);
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.94rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to left, #38bdf8, #22c55e);
+      color: #022c22;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 40px rgba(16, 185, 129, 0.7);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.98);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(30, 64, 175, 0.85);
+    }
+
+    .greeting {
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+      color: #e5e7eb;
+    }
+
+    .greeting span {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .questions-container {
+      max-height: 430px;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding-right: 3px;
+    }
+
+    .questions-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .questions-container::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.7);
+      border-radius: 999px;
+    }
+
+    .question-card {
+      margin-bottom: 12px;
+      padding: 10px 10px 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .question-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .options {
+      display: grid;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.05s ease;
+    }
+
+    .option-label:hover {
+      background: rgba(30, 64, 175, 0.75);
+      border-color: #38bdf8;
+      transform: translateY(-0.5px);
+    }
+
+    .option-label input {
+      accent-color: #22c55e;
+      transform: scale(1.05);
+    }
+
+    .option-label.correct {
+      background: rgba(22, 163, 74, 0.24);
+      border-color: rgba(34, 197, 94, 0.95);
+    }
+
+    .option-label.wrong {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: rgba(248, 113, 113, 0.95);
+    }
+
+    .option-label.locked {
+      cursor: default;
+    }
+
+    .correction {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    .correction-line {
+      margin: 1px 0;
+    }
+
+    .muted {
+      color: #9ca3af;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      flex-wrap: wrap;
+    }
+
+    /* Result screen */
+    .result-main {
+      text-align: center;
+      padding: 30px 10px 10px;
+    }
+
+    .result-circle {
+      width: 160px;
+      height: 160px;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.2), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(34, 197, 94, 0.25), transparent 55%);
+      border: 2px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .result-caption {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .result-score-line {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.45;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 14px 10px 18px;
+        border-radius: 18px;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .questions-container {
+        max-height: 360px;
+      }
+      .question-card {
+        padding: 9px 8px 7px;
+      }
+      .result-main {
+        padding-top: 22px;
+      }
+      .result-circle {
+        width: 140px;
+        height: 140px;
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="cursor-glow"></div>
+
+<div class="app-shell">
+  <div class="grid-bg"></div>
+  <div class="app-content">
+    <div class="header">
+      <div class="title-block">
+        <div class="title">Chapter 1 Quiz</div>
+        <div class="subtitle">Looking Inside the Computer System</div>
+      </div>
+      <div class="header-meta">
+        <div class="chip">15 Questions • MCQ</div>
+        <div id="timer-wrap" class="timer" style="display:none;">
+          <span id="timer-display">10:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة الاسم -->
+    <div id="name-screen" class="screen active">
+      <div class="card">
+        <div class="field">
+          <label for="name-input">اكتب اسمك:</label>
+          <input type="text" id="name-input" placeholder="مثال: Mahmoud" />
+        </div>
+        <button id="start-btn" class="btn-primary">ابدأ الامتحان</button>
+      </div>
+    </div>
+
+    <!-- شاشة الامتحان -->
+    <div id="quiz-screen" class="screen">
+      <div class="card">
+        <div class="greeting">أهلاً، <span id="student-name"></span></div>
+
+        <form id="quiz-form">
+          <div class="questions-container" id="questions-container">
+            <!-- الأسئلة تتولّد هنا -->
+          </div>
+
+          <div class="quiz-footer">
+            <span>بعد اختيار الإجابة لا يمكن تغييرها. الشرح يظهر عند الخطأ، والنتيجة النهائية عند الضغط على إنهاء الامتحان.</span>
+            <button type="submit" class="btn-primary" id="submit-btn">إنهاء الامتحان</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- شاشة النتيجة -->
+    <div id="result-screen" class="screen">
+      <div class="card">
+        <div class="result-main">
+          <div class="result-circle">
+            <span id="result-percent">0%</span>
+          </div>
+          <div class="result-caption">Percentage</div>
+          <div class="result-score-line" id="result-score">Score: 0 / 0</div>
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:center;">
+          <button id="retry-btn" class="btn-secondary">إعادة المحاولة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // أسئلة من Chapter 1
+  const quizData = [
+    {
+      question: "What is a computer system mainly designed to do?",
+      options: [
+        "Accept and store only text documents",
+        "Automatically accept data, process it, and produce output",
+        "Work only as a calculator",
+        "Print paper forms only"
+      ],
+      correctIndex: 1,
+      explanation: "A computer automatically accepts and stores data, processes them, and produces output under control of a stored program."
+    },
+    {
+      question: "Which of the following is a correct way to classify computers?",
+      options: [
+        "By size, structure, purpose, history, and speed–cost",
+        "By color and brand logo",
+        "By country of manufacture only",
+        "By keyboard language only"
+      ],
+      correctIndex: 0,
+      explanation: "Computers are classified by size, structure, purpose, history, and speed–cost."
+    },
+    {
+      question: "According to structure, which of these is NOT a type of computer?",
+      options: [
+        "Digital computer",
+        "Analog computer",
+        "Hybrid computer",
+        "Magnetic computer"
+      ],
+      correctIndex: 3,
+      explanation: "The three structure types are digital, analog, and hybrid. 'Magnetic computer' is not one of them."
+    },
+    {
+      question: "Digital computers primarily use:",
+      options: [
+        "Binary digits (0 and 1)",
+        "Pictures only",
+        "Handwritten notes",
+        "Paper tape only"
+      ],
+      correctIndex: 0,
+      explanation: "Digital computers represent data using the binary number system (0 and 1)."
+    },
+    {
+      question: "The ENIAC machine is associated with:",
+      options: [
+        "First generation general-purpose electronic computers",
+        "Fifth generation web applications",
+        "Modern smartphones",
+        "Only word processing"
+      ],
+      correctIndex: 0,
+      explanation: "ENIAC was one of the first operational general-purpose machines built using vacuum tubes."
+    },
+    {
+      question: "What was the major hardware change in the second generation of computers?",
+      options: [
+        "Replaced vacuum tubes with transistors",
+        "Replaced transistors with paper tape",
+        "Removed the CPU completely",
+        "Used only mechanical gears"
+      ],
+      correctIndex: 0,
+      explanation: "Second generation computers replaced vacuum tubes with transistors, making machines smaller and cheaper."
+    },
+    {
+      question: "Which generation first used Integrated Circuits (ICs)?",
+      options: [
+        "First generation",
+        "Third generation",
+        "Fourth generation",
+        "Fifth generation"
+      ],
+      correctIndex: 1,
+      explanation: "Third generation computers used integrated circuits (chips with many transistors, resistors, and capacitors)."
+    },
+    {
+      question: "Which of the following is a correct size-based classification?",
+      options: [
+        "Super computer, mainframe, mini computer, personal computer, laptops, handheld computers",
+        "Small, medium, large only",
+        "Office, home, car computers",
+        "Slow and fast computers only"
+      ],
+      correctIndex: 0,
+      explanation: "Size-based classification includes supercomputers, mainframes, minicomputers, personal computers, laptops, and handheld computers."
+    },
+    {
+      question: "Which list correctly shows the four main parts of a computer system?",
+      options: [
+        "Screen, mouse, printer, chair",
+        "Hardware, software, data, user",
+        "CPU, RAM, ROM, hard disk",
+        "Desktop, laptop, tablet, phone"
+      ],
+      correctIndex: 1,
+      explanation: "A computer system consists of hardware, software, data, and the user."
+    },
+    {
+      question: "In the information processing cycle, which step comes immediately after Input?",
+      options: [
+        "Storage",
+        "Output",
+        "Processing",
+        "Shutting down"
+      ],
+      correctIndex: 2,
+      explanation: "The cycle is: Input → Processing → Output → Storage."
+    },
+    {
+      question: "Which hardware category includes the CPU?",
+      options: [
+        "Processing devices",
+        "Input devices only",
+        "Output devices only",
+        "Optical devices only"
+      ],
+      correctIndex: 0,
+      explanation: "The CPU belongs to processing devices, considered the 'brain' of the computer."
+    },
+    {
+      question: "RAM is best described as:",
+      options: [
+        "Permanent memory used to store boot instructions",
+        "Volatile memory used to store current data and programs",
+        "External optical storage",
+        "A type of printer memory only"
+      ],
+      correctIndex: 1,
+      explanation: "RAM is volatile, storing current data/programs and is cleared when power is off."
+    },
+    {
+      question: "Which of the following is an input device?",
+      options: [
+        "Monitor",
+        "Printer",
+        "Keyboard",
+        "Speaker"
+      ],
+      correctIndex: 2,
+      explanation: "The keyboard is an input device. Monitor and printer are output devices."
+    },
+    {
+      question: "System software mainly includes:",
+      options: [
+        "Operating systems and utilities like antivirus",
+        "Only games",
+        "Only word processors",
+        "CD and DVD disks"
+      ],
+      correctIndex: 0,
+      explanation: "System software includes the operating system and utilities such as antivirus."
+    },
+    {
+      question: "Computer data are stored internally using:",
+      options: [
+        "The decimal system only",
+        "The binary number system",
+        "Handwritten notes inside the case",
+        "Pictures of the user"
+      ],
+      correctIndex: 1,
+      explanation: "Computer data is stored using the binary number system."
+    }
+  ];
+
+  const nameScreen = document.getElementById("name-screen");
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultScreen = document.getElementById("result-screen");
+
+  const startBtn = document.getElementById("start-btn");
+  const nameInput = document.getElementById("name-input");
+  const studentNameSpan = document.getElementById("student-name");
+
+  const questionsContainer = document.getElementById("questions-container");
+  const quizForm = document.getElementById("quiz-form");
+  const submitBtn = document.getElementById("submit-btn");
+
+  const timerWrap = document.getElementById("timer-wrap");
+  const timerDisplay = document.getElementById("timer-display");
+
+  const resultPercent = document.getElementById("result-percent");
+  const resultScore = document.getElementById("result-score");
+  const retryBtn = document.getElementById("retry-btn");
+
+  let studentName = "";
+  let timerId = null;
+  let timeLeft = 10 * 60;
+  let quizLocked = false;
+
+  function showScreen(screen) {
+    [nameScreen, quizScreen, resultScreen].forEach(s => s.classList.remove("active"));
+    screen.classList.add("active");
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  }
+
+  function startTimer() {
+    timeLeft = 10 * 60;
+    timerDisplay.textContent = formatTime(timeLeft);
+    timerWrap.style.display = "inline-flex";
+
+    if (timerId) clearInterval(timerId);
+
+    timerId = setInterval(() => {
+      timeLeft--;
+      if (timeLeft < 0) timeLeft = 0;
+      timerDisplay.textContent = formatTime(timeLeft);
+
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        autoEndQuiz();
+      }
+    }, 1000);
+  }
+
+  function autoEndQuiz() {
+    if (quizLocked) return;
+    quizLocked = true;
+    lockAllInputs();
+    const answers = collectAnswers();
+    showResult(answers);
+  }
+
+  function lockAllInputs() {
+    const radios = quizForm.querySelectorAll("input[type='radio']");
+    radios.forEach(r => r.disabled = true);
+    submitBtn.disabled = true;
+  }
+
+  function collectAnswers() {
+    const answers = [];
+    quizData.forEach((q, index) => {
+      const selected = quizForm.querySelector(`input[name="q${index}"]:checked`);
+      if (!selected) {
+        answers.push(null);
+      } else {
+        answers.push(parseInt(selected.value, 10));
+      }
+    });
+    return answers;
+  }
+
+  function renderQuestions() {
+    questionsContainer.innerHTML = "";
+    quizData.forEach((q, index) => {
+      const qDiv = document.createElement("div");
+      qDiv.className = "question-card";
+
+      const qText = document.createElement("div");
+      qText.className = "question-text";
+      qText.textContent = (index + 1) + ". " + q.question;
+      qDiv.appendChild(qText);
+
+      const optionsDiv = document.createElement("div");
+      optionsDiv.className = "options";
+
+      q.options.forEach((opt, i) => {
+        const label = document.createElement("label");
+        label.className = "option-label";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q" + index;
+        input.value = i;
+
+        input.addEventListener("change", () => {
+          // أول اختيار = قفل
+          const groupRadios = optionsDiv.querySelectorAll("input[type='radio']");
+          const labels = optionsDiv.querySelectorAll(".option-label");
+
+          // لو السؤال اتقفل قبل كده، متعملش حاجة
+          if ([...groupRadios].every(r => r.disabled)) return;
+
+          labels.forEach(l => {
+            l.classList.remove("correct", "wrong");
+          });
+
+          const chosenIndex = parseInt(input.value, 10);
+          if (chosenIndex === q.correctIndex) {
+            label.classList.add("correct");
+          } else {
+            label.classList.add("wrong");
+            // تمييز الإجابة الصحيحة
+            labels.forEach((l, idx) => {
+              const r = l.querySelector("input");
+              if (parseInt(r.value, 10) === q.correctIndex) {
+                l.classList.add("correct");
+              }
+            });
+            // إظهار الشرح فورًا
+            showImmediateExplanation(qDiv, q, chosenIndex);
+          }
+
+          // قفل السؤال بعد أول اختيار
+          groupRadios.forEach(r => r.disabled = true);
+          labels.forEach(l => l.classList.add("locked"));
+        });
+
+        const span = document.createElement("span");
+        span.textContent = opt;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        optionsDiv.appendChild(label);
+      });
+
+      qDiv.appendChild(optionsDiv);
+      questionsContainer.appendChild(qDiv);
+    });
+  }
+
+  function showImmediateExplanation(qCard, questionObj, chosenIndex) {
+    // لو فيه تصحيح قديم، امسحه
+    const old = qCard.querySelector(".correction");
+    if (old) old.remove();
+
+    const box = document.createElement("div");
+    box.className = "correction";
+
+    const line1 = document.createElement("div");
+    line1.className = "correction-line";
+    line1.textContent = "Your answer: " + questionObj.options[chosenIndex];
+
+    const line2 = document.createElement("div");
+    line2.className = "correction-line";
+    line2.textContent = "Correct answer: " + questionObj.options[questionObj.correctIndex];
+
+    const line3 = document.createElement("div");
+    line3.className = "correction-line muted";
+    line3.textContent = "Explanation: " + questionObj.explanation;
+
+    box.appendChild(line1);
+    box.appendChild(line2);
+    box.appendChild(line3);
+
+    qCard.appendChild(box);
+  }
+
+  startBtn.addEventListener("click", () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      alert("من فضلك اكتب اسمك أولاً 🙂");
+      return;
+    }
+    studentName = name;
+    studentNameSpan.textContent = studentName;
+    quizLocked = false;
+    renderQuestions();
+    showScreen(quizScreen);
+    startTimer();
+  });
+
+  quizForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (quizLocked) return;
+    quizLocked = true;
+
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    lockAllInputs();
+    const answers = collectAnswers();
+    showResult(answers);
+  });
+
+  function showResult(answers) {
+    timerWrap.style.display = "none";
+
+    let correctCount = 0;
+    let answeredCount = 0;
+
+    quizData.forEach((q, index) => {
+      const userAnswer = answers[index];
+      const isAnswered = userAnswer !== null && userAnswer !== undefined;
+      const isCorrect = isAnswered && userAnswer === q.correctIndex;
+      if (isAnswered) answeredCount++;
+      if (isCorrect) correctCount++;
+
+      // لو جاوب غلط ومافيش شرح (مثلاً خلص الوقت بسرعة)، نضيف الشرح هنا
+      const qCard = questionsContainer.children[index];
+      const existingCorrection = qCard.querySelector(".correction");
+      if (!isCorrect && isAnswered && !existingCorrection) {
+        showImmediateExplanation(qCard, q, userAnswer);
+      }
+    });
+
+    const percent = answeredCount > 0
+      ? Math.round((correctCount / answeredCount) * 100)
+      : 0;
+
+    resultPercent.textContent = percent + "%";
+    resultScore.textContent = `Score: ${correctCount} / ${answeredCount}`;
+    showScreen(resultScreen);
+  }
+
+  retryBtn.addEventListener("click", () => {
+    quizLocked = false;
+    renderQuestions();
+    showScreen(quizScreen);
+    startTimer();
+  });
+
+  // تأثير الماوس البسيط
+  const cursorGlow = document.getElementById("cursor-glow");
+  document.addEventListener("mousemove", (e) => {
+    cursorGlow.style.left = e.clientX + "px";
+    cursorGlow.style.top = e.clientY + "px";
+  });
+</script>
+</body>
+</html>
